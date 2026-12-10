@@ -13,7 +13,7 @@
   "dependencies": {
     "cacheable-lookup": "7.0.0",
     "p-limit": "7.3.3",
-    "tldts": "7.6.2",
+    "tldts": "7.6.4",
     "undici": "6.29.1"
   },
   "devDependencies": {
