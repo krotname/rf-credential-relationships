@@ -43,6 +43,16 @@ curl -fsSL https://krotname.github.io/rf-credential-relationships/api/latest.jso
 
 Google Password Manager не импортирует внешние списки эквивалентных доменов. В Chrome готовые группы можно применять через расширение Bitwarden/Vaultwarden и его **Account settings → Domain rules**; нативные DAL и WebAuthn-связи Chrome получает непосредственно с сайтов.
 
+### Мобильное автозаполнение Bitwarden
+
+Связи `dal_android_credentials` уже хранят `target` в формате `androidapp://<package>` — это URI для поля **Website (URI)** записи входа в Bitwarden для Android. Сопоставляйте `source` с `hostname` сайта только точно (нижний регистр, без завершающей точки): связь для `ya.ru` не относится к `passport.ya.ru` или другим поддоменам. Для быстрого подбора есть помощник:
+
+```bash
+node scripts/bitwarden-mobile-uris.mjs https://ya.ru/
+```
+
+Унаследованный формат Chrome/Google Password Manager `android://<hash>@<package>/` для мобильного автозаполнения Bitwarden не подходит: для него нужен `androidapp://<package>`. Подробности, ограничения и результаты проверки — в [руководстве](docs/bitwarden-mobile-autofill.md).
+
 Для собственного сканирования нужны Node.js 20+ и PowerShell 7:
 
 ```powershell

@@ -22,3 +22,5 @@ Verified credential relationships for Russian websites, mobile applications and 
 ## Documentation
 
 See the [main README](README.md) for the full setup, validation and operational instructions. Additional reference material is in [docs/](docs/).
+
+- [Bitwarden mobile autofill](docs/bitwarden-mobile-autofill.md) (Russian)

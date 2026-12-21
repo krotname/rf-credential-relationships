@@ -7,6 +7,7 @@
   "scripts": {
     "scan": "node collect-rf-equivalent-domains.mjs",
     "test": "node --test",
+    "bitwarden:uris": "node scripts/bitwarden-mobile-uris.mjs",
     "build:api": "node scripts/build-static-api.mjs",
     "validate:api": "node scripts/validate-static-api.mjs"
   },
