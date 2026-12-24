@@ -9,11 +9,14 @@ export const LATEST_URL = 'https://krotname.github.io/rf-credential-relationship
 export const ANDROID_APP_PREFIX = 'androidapp://';
 
 const PACKAGE_NAME = /^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+$/;
+const EXPLICIT_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+const HTTP_SCHEME = /^https?:/i;
+const HOST_WITH_PORT = /^(?:\[[0-9a-f:.]+\]|[^/?#\s:]+):\d+(?:[/?#]|$)/i;
 
 /** Lowercase hostname in the same form as URLs from the dataset. */
 export function normalizeHostname(value) {
   if (typeof value !== 'string') return null;
-  const hostname = value.trim().toLowerCase().replace(/\.+$/, '');
+  const hostname = value.trim().toLowerCase().replace(/\.$/, '');
   return hostname || null;
 }
 
@@ -21,15 +24,16 @@ export function normalizeHostname(value) {
 export function hostnameOfUri(value) {
   if (typeof value !== 'string' || !value.trim()) return null;
   const text = value.trim();
+  // A scheme-less host:port is otherwise treated by URL as a custom scheme
+  // such as "example.com:"; only bare hosts and host:port are prefixed here.
+  const candidate = !HTTP_SCHEME.test(text) && (HOST_WITH_PORT.test(text) || !EXPLICIT_SCHEME.test(text))
+    ? `https://${text}`
+    : text;
   let parsed;
   try {
-    parsed = new URL(text);
+    parsed = new URL(candidate);
   } catch {
-    try {
-      parsed = new URL(`https://${text}`);
-    } catch {
-      return null;
-    }
+    return null;
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
   return normalizeHostname(parsed.hostname);
@@ -47,18 +51,21 @@ export function buildAndroidAppIndex(input) {
     throw new TypeError('Ожидается массив связей или объект с полем relations');
   }
   const index = new Map();
+  const seen = new Set();
   for (const relation of relations) {
     if (relation?.type !== 'dal_android_credentials') continue;
     const host = hostnameOfUri(relation.source);
     const target = relation.target;
     if (!host || typeof target !== 'string' || !target.startsWith(ANDROID_APP_PREFIX)) continue;
     if (!PACKAGE_NAME.test(target.slice(ANDROID_APP_PREFIX.length))) continue;
+    const key = `${host}\u0000${target}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
     let bucket = index.get(host);
     if (!bucket) {
       bucket = [];
       index.set(host, bucket);
     }
-    if (bucket.some((item) => item.uri === target)) continue;
     bucket.push({
       uri: target,
       evidenceUrl: typeof relation.evidenceUrl === 'string' ? relation.evidenceUrl : null,
